@@ -1,0 +1,40 @@
+flowchart TD
+  N0["programa"]
+  N1["instruccion ×3 → declaracion_pin"]
+  N0 --> N1
+  N2["instruccion"]
+  N1 --> N2
+  N3["declaracion_pin"]
+  N2 --> N3
+  N4["PIN_DECL: pin"]
+  N3 --> N4
+  N5["ID: led"]
+  N3 --> N5
+  N6["ASIGNAR: ="]
+  N3 --> N6
+  N7["NUMERO: 5"]
+  N3 --> N7
+  N8["PUNTOCOMA: ;"]
+  N3 --> N8
+  N9["instruccion ×5 → lectura, asignacion, mostrar"]
+  N0 --> N9
+  N10["instruccion → condicional"]
+  N0 --> N10
+  N11["instruccion"]
+  N10 --> N11
+  N12["condicional"]
+  N11 --> N12
+  N13["SI: si"]
+  N12 --> N13
+  N14["LPAREN: ("]
+  N12 --> N14
+  N15["condicion"]
+  N12 --> N15
+  N16["RPAREN: )"]
+  N12 --> N16
+  N17["bloque"]
+  N12 --> N17
+  N18["sino"]
+  N12 --> N18
+  N19["instruccion → esperar"]
+  N0 --> N19

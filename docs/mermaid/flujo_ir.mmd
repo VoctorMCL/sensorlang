@@ -1,0 +1,20 @@
+flowchart LR
+  I0["L0 · declaraciones, lecturas y cálculo"]
+  I1["promedio = (luz + gas)/2<br/>umbral = 600<br/>mostrar(promedio)"]
+  I0 --> I1
+  D1{"promedio >= umbral"}
+  I1 --> D1
+  T1["bloque si: encender(led)<br/>alerta(Nivel ambiental elevado)"]
+  F1["L1 · sino: apagar(led)<br/>mostrar(promedio - 10)"]
+  D1 -- true --> T1
+  D1 -- false --> F1
+  D2{"gas > 800"}
+  T1 --> D2
+  E2["alerta(Gas detectado)"]
+  L3["L3 · fin del si anidado"]
+  D2 -- true --> E2
+  D2 -- false --> L3
+  E2 --> L3
+  L2["L2 · esperar 250"]
+  F1 --> L2
+  L3 --> L2

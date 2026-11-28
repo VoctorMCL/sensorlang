@@ -1,0 +1,7 @@
+flowchart LR
+  U0["t5 = 400 + 200"] -->|Plegado| U1["t5 = 600"]
+  U1 -->|Propagación| U2["umbral = 600"]
+  U2 -->|Código muerto| U3["t5 eliminada"]
+  E0["t9 = 100 + 150"] -->|Plegado| E1["t9 = 250"]
+  E1 -->|Propagación| E2["esperar 250"]
+  E2 -->|Código muerto| E3["t9 eliminada"]

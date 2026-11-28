@@ -8,9 +8,9 @@
 
 La documentación completa del proyecto se encuentra organizada en el directorio [`docs/`](docs/):
 
-- 📐 **[Guía de Armado en Protoboard (docs/guia_protoboard.md)](docs/guia_protoboard.md):** Mapa orificio por orificio para protoboards de 30 filas, conexionado de sensores de 4 pines (DHT11 y MQ), actuador LED y prevención de cortos en bucles de brownout.
-- 🔌 **[Guía de Conexión y Flasheo del ESP32 (docs/guia_conexion_esp32.md)](docs/guia_conexion_esp32.md):** Procedimiento de primer flasheo USB, detección de puertos, modo Punto de Acceso (AP), cliente WiFi y subida OTA.
-- 🏛️ **[Arquitectura del Compilador (docs/arquitectura.md)](docs/arquitectura.md):** Descripción interna del pipeline (Lexer, Parser, AST, Generador C++), servidor web y motor 3D en Three.js.
+* 📐 **[Guía de Armado en Protoboard (docs/guia_protoboard.md)](docs/guia_protoboard.md):** Mapa orificio por orificio para protoboards de 30 filas, conexionado de sensores de 4 pines (DHT11 y MQ), actuador LED y prevención de cortos en bucles de brownout.
+* 🔌 **[Guía de Conexión y Flasheo del ESP32 (docs/guia_conexion_esp32.md)](docs/guia_conexion_esp32.md):** Procedimiento de primer flasheo USB, detección de puertos, modo Punto de Acceso (AP), cliente WiFi y subida OTA.
+* 🏛️ **[Arquitectura del Compilador (docs/arquitectura.md)](docs/arquitectura.md):** Descripción interna del pipeline (Lexer, Parser, AST, Generador C++), servidor web y motor 3D en Three.js.
 
 ---
 
@@ -64,7 +64,17 @@ python3 -m sensorlang ejemplos/prender_led.sl --upload-usb
 
 # Compilar y subir por cable USB a un puerto específico
 python3 -m sensorlang ejemplos/prender_led.sl --upload-usb /dev/ttyUSB0
+
+# Inspeccionar todas las etapas del caso conductor de la entrega final
+python3 -m sensorlang pruebas/conductor/sistema_alerta.sl --todo \
+    --entrada A0=300 --entrada A3=900
 ```
+
+Opciones de inspección de etapas: `--tokens`, `--arbol`, `--ast`, `--semantica`
+(tabla de símbolos y validación), `--ir` (código de tres direcciones),
+`--optimizar` (IR optimizada, cambios y verificación de equivalencia) y `--todo`
+(todas las anteriores). Las entradas `--entrada PIN=VALOR` alimentan el
+simulador de la IR; se pueden repetir.
 
 ---
 
@@ -101,29 +111,39 @@ esperar(400);
 sensorlang/
 ├── docs/                        # Documentación técnica y guías de hardware
 │   ├── arquitectura.md          # Arquitectura del compilador y sistema web
-│   ├── entrega2.md              # Versión Markdown del informe de entrega 2
+│   ├── entrega_final.md         # Informe técnico de la entrega final
+│   ├── generar_informe_final.py # Generador del DOCX y PDF del informe final
 │   ├── guia_conexion_esp32.md   # Guía de conexión, drivers y red WiFi
 │   └── guia_protoboard.md       # Mapa orificio por orificio en protoboard
 ├── ejemplos/                    # Sketches de ejemplo en sintaxis SensorLang
 │   ├── alerta_temperatura.sl
 │   ├── parpadeo_wifi.sl
 │   └── prender_led.sl
-├── pruebas/                     # Casos de prueba del compilador
-│   ├── validos/                 # Programas válidos de prueba
-│   └── errores/                 # Casos de errores léxicos y sintácticos
+├── pruebas/                     # Caso conductor y casos de error reproducibles
+│   ├── conductor/
+│   ├── validos/
+│   └── errores/
 ├── sensorlang/                  # Paquete principal de Python
 │   ├── __init__.py              # Exportaciones públicas de la API
-│   ├── __main__.py              # Punto de entrada CLI con opciones --tokens, --arbol, --ast y --todo
+│   ├── __main__.py              # Punto de entrada CLI y despachador
 │   ├── esp32_tools.py           # Herramientas de hardware, USB y arduino-cli
-│   ├── generador.py             # Traducción del AST a C++ para ESP32
-│   ├── lexer.py                 # Tokens, patrones regulares, comentarios y errores léxicos
-│   ├── parser.py                # Parser recursivo, árbol sintáctico (NodoArbol), expresiones y AST
+│   ├── generador.py             # Generador de C++ para ESP32
+│   ├── lexer.py                 # Analizador léxico
+│   ├── parser.py                # Analizador sintáctico, árbol concreto y AST
+│   ├── semantico.py             # Reglas semánticas y tabla de símbolos
+│   ├── ir.py                    # Código de tres direcciones y simulador de IR
+│   ├── optimizacion.py          # Plegado, propagación y código muerto
 │   ├── visualizador_3d.py       # Visor de soporte de escritorio (Tkinter)
-│   ├── web_server.py            # API /api/compilar (ahora devuelve tokens y árbol) y servidor local
+│   ├── web_server.py            # Servidor HTTP local multi-hilo
 │   └── web/                     # Frontend del Web Studio
+│       ├── app.js               # Lógica del cliente, splitters y Three.js
+│       ├── index.html           # Estructura del IDE Web
+│       ├── style.css            # Estilos técnicos (Dark / Monospace)
+│       └── vendor/              # Three.js y OrbitControls (100% offline)
 ├── tests/                       # Suite de pruebas unitarias e integración
-│   ├── test_entrega2.py         # Pruebas de lexer, parser, árbol, AST y expresiones
 │   ├── test_sensorlang.py
+│   ├── test_entrega2.py
+│   ├── test_entrega_final.py
 │   └── test_web_server.py
 ├── .gitignore                   # Exclusión de artefactos de compilación
 └── README.md                    # Documentación general del repositorio
@@ -131,26 +151,27 @@ sensorlang/
 
 ---
 
-## 🧪 Pruebas Automatizadas y Ejecución
+## 📄 Informe de la entrega final
 
-**Requisito:** Python 3.10 o superior (solo biblioteca estándar).
+El informe técnico se genera a partir de ejecuciones reales del caso conductor
+`pruebas/conductor/sistema_alerta.sl`:
 
-Para inspeccionar el flujo completo de un programa (Tokens, Árbol y AST):
 ```bash
-python3 -m sensorlang pruebas/validos/control_invernadero.sl --todo
+python3 docs/generar_informe_final.py
 ```
 
-Para compilar un sketch a C++ para el ESP32:
-```bash
-python3 -m sensorlang ejemplos/alerta_temperatura.sl
-```
+El script produce `docs/EntregaFinal_SensorLang.docx` y
+`EntregaFinal_SensorLang.pdf` (6 páginas en total). Las figuras del informe se
+generan desde el AST/IR reales: las fuentes Mermaid quedan en
+`docs/mermaid/*.mmd` y sus imágenes en `docs/mermaid/*.png`; la versión Markdown
+incluye ambos. Para regenerar la versión de la segunda entrega, usar
+`python3 docs/generar_informe.py`.
 
-Para ejecutar las pruebas específicas de la etapa de análisis (Lexer, Parser y AST):
-```bash
-python3 -m unittest tests.test_entrega2 -v
-```
+---
 
-Para ejecutar la suite completa de pruebas unitarias y de integración del proyecto:
+## 🧪 Pruebas Automatizadas
+
+Para ejecutar la suite completa de pruebas unitarias y de integración:
 ```bash
 python3 -m unittest discover tests
 ```

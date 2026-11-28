@@ -27,7 +27,10 @@ El ecosistema de SensorLang se compone de cuatro capas principales:
 │                  PIPELINE DEL COMPILADOR SENSORLANG                     │
 │  1. Analizador Léxico (lexer.py): Tokens tipados con fila/columna      │
 │  2. Analizador Sintáctico (parser.py): AST jerárquico recursivo        │
-│  3. Generador C++ (generador.py): Sketch Arduino ESP32 optimizado     │
+│  3. Generador C++ (generador.py): Sketch Arduino ESP32                │
+  4. Semántica (semantico.py): reglas y tabla de símbolos               │
+  5. IR (ir.py): código de tres direcciones y simulador                 │
+  6. Optimización (optimizacion.py): plegado y propagación              │
 └────────────────────────────────────┬───────────────────────────────────┘
                                      │
 ┌────────────────────────────────────▼───────────────────────────────────┐
@@ -52,7 +55,11 @@ Convierte el flujo de caracteres del archivo `.sl` en una secuencia de objetos `
   * Registro de números de línea y columna para mensajes de error precisos.
 
 ### 2.2. Analizador Sintáctico (`sensorlang/parser.py`)
-Implementa un analizador descendente recursivo (*Recursive Descent Parser*) que valida la gramática libre de contexto y construye un Árbol de Sintaxis Abstracta (AST).
+Implementa un analizador descendente recursivo (*Recursive Descent Parser*) que valida la gramática libre de contexto y construye, en una sola pasada, dos representaciones:
+* **Árbol sintáctico concreto (`NodoArbol`):** conserva las producciones gramaticales y los tokens terminales; se imprime con `--arbol` y se serializa con `a_dict()`.
+* **AST simplificado:** elimina delimitadores y conserva las instrucciones, expresiones y bloques; se imprime con `--ast`.
+
+Las expresiones se procesan con precedencia y asociatividad mediante la clase `Expresion` (literales, variables, operadores binarios/unarios y agrupaciones). La API `parsear_con_arbol(tokens)` retorna `(ast, arbol)`, mientras que `parsear(tokens)` conserva la compatibilidad y retorna solo el AST.
 * **Nodos del AST:**
   * `declaracion_pin`: Asignación de alias a pines (`pin led = 2;`, `pin sensor = A1;`).
   * `asignacion`: Asignación de variables (`temp = 25;`).
@@ -71,6 +78,26 @@ Traduce el AST a un archivo `.ino` compatible con la biblioteca base de Arduino 
   * `/telemetria`: Endpoint en texto plano con el buffer circular de logs.
   * `/update`: Receptor de imágenes de firmware para actualización OTA.
 * **Manejo de red:** Configura el modo Punto de Acceso (AP) por defecto o se une como estación (STA) si se proveen credenciales.
+
+### 2.4. Analizador Semántico y Tabla de Símbolos (`sensorlang/semantico.py`)
+Recorre el AST sin modificarlo y valida: declaración previa de pins y variables,
+compatibilidad de pines analógicos/digitales, tipos en expresiones y división por
+cero literal. Produce una tabla de símbolos de ámbito global con categoría, tipo,
+línea de declaración y usos, además de una lista de errores semánticos. Se
+ejecuta con `--semantica` (o con `--todo`).
+
+### 2.5. Representación Intermedia (`sensorlang/ir.py`)
+Traduce el AST a código de tres direcciones con temporales `t1, t2, …`,
+etiquetas `L0, L1, …` y saltos `ifFalse`/`goto`. Resuelve los alias de pines a su
+GPIO real antes de emitir las lecturas. Incluye un simulador sencillo que
+permite ejecutar la IR con valores de sensor provistos por `--entrada PIN=VALOR`
+y verificar el comportamiento del programa sin hardware.
+
+### 2.6. Optimización (`sensorlang/optimizacion.py`)
+Aplica plegado de constantes, propagación de temporales y eliminación de código
+muerto sobre la IR. Registra cada transformación con su forma anterior y
+posterior y permite comparar la simulación antes/después para comprobar que se
+conserva el comportamiento. Se ejecuta con `--optimizar` (o con `--todo`).
 
 ---
 

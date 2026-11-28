@@ -1,0 +1,26 @@
+flowchart TD
+  A0["AST · programa"]
+  A1["declaracion_pin: led = 5"]
+  A0 --> A1
+  A2["declaracion_pin: sensor_luz = A0"]
+  A0 --> A2
+  A3["declaracion_pin: sensor_gas = A3"]
+  A0 --> A3
+  A4["lectura: luz = analogo(sensor_luz)"]
+  A0 --> A4
+  A5["lectura: gas = analogo(sensor_gas)"]
+  A0 --> A5
+  A6["asignacion: promedio = (luz + gas) / 2"]
+  A0 --> A6
+  A7["asignacion: umbral = 400 + 200"]
+  A0 --> A7
+  A8["mostrar: promedio"]
+  A0 --> A8
+  A9["si: promedio >= umbral"]
+  A0 --> A9
+  A9_si["bloque si: accion, alerta, si"]
+  A9 --> A9_si
+  A9_sino["bloque sino: accion, mostrar"]
+  A9 --> A9_sino
+  A10["esperar: 100 + 150"]
+  A0 --> A10

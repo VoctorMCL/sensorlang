@@ -21,8 +21,9 @@ import mimetypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from typing import Optional, Dict, Any, List
 
-from .lexer import LexerError
-from .parser import ParserError
+from .lexer import lexer, LexerError
+from .parser import parsear_con_arbol, ParserError
+from .generador import generar_cpp
 from .esp32_tools import (
     FQBN_ESP32,
     detectar_info_puertos_usb,
@@ -298,7 +299,9 @@ class SensorLangWebHandler(BaseHTTPRequestHandler):
                 return
 
             try:
-                cpp_generado, ast = compilar_sensorlang_a_cpp(codigo_sl, wifi_ssid=wifi_ssid, wifi_pass=wifi_pass)
+                tokens = list(lexer(codigo_sl))
+                ast, arbol = parsear_con_arbol(tokens)
+                cpp_generado = generar_cpp(ast, wifi_ssid=wifi_ssid, wifi_pass=wifi_pass)
             except (LexerError, ParserError) as e:
                 self._responder_error(str(e))
                 return
@@ -332,6 +335,11 @@ class SensorLangWebHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "cpp_codigo": cpp_generado,
                 "ast": ast,
+                "arbol": arbol.a_dict() if arbol is not None else None,
+                "tokens": [
+                    {"tipo": t.type, "valor": t.value, "linea": t.linea, "columna": t.columna}
+                    for t in tokens
+                ],
                 "logs_arduino": logs_arduino
             })
             return

@@ -3,7 +3,30 @@ SensorLang: Compilador para ESP32 con soporte de WiFi, OTA y Telemetría.
 """
 
 from .lexer import lexer, Token, LexerError
-from .parser import parsear, Parser, ParserError
+from .parser import (
+    parsear,
+    parsear_con_arbol,
+    Parser,
+    ParserError,
+    NodoArbol,
+    formatear_arbol,
+    arbol_a_dict,
+)
+from .semantico import (
+    analizar as analizar_semantica,
+    AnalizadorSemantico,
+    ErrorSemantico,
+    ResultadoSemantico,
+    Simbolo,
+    TablaDeSimbolos,
+)
+from .ir import (
+    InstruccionIR,
+    generar_ir,
+    formatear_ir,
+    simular_ir,
+)
+from .optimizacion import Cambio, ResultadoOptimizacion, optimizar
 from .generador import generar_cpp
 from .esp32_tools import (
     FQBN_ESP32,
@@ -22,8 +45,25 @@ __all__ = [
     "Token",
     "LexerError",
     "parsear",
+    "parsear_con_arbol",
     "Parser",
     "ParserError",
+    "NodoArbol",
+    "formatear_arbol",
+    "arbol_a_dict",
+    "analizar_semantica",
+    "AnalizadorSemantico",
+    "ErrorSemantico",
+    "ResultadoSemantico",
+    "Simbolo",
+    "TablaDeSimbolos",
+    "InstruccionIR",
+    "generar_ir",
+    "formatear_ir",
+    "simular_ir",
+    "Cambio",
+    "ResultadoOptimizacion",
+    "optimizar",
     "generar_cpp",
     "FQBN_ESP32",
     "detectar_info_puertos_usb",

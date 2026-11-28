@@ -1,0 +1,4 @@
+flowchart LR
+  A[".sl"] --> B["Lexer<br/>tokens"] --> C["Parser<br/>árbol + AST"]
+  C --> D["Semántica<br/>tabla de símbolos"] --> E["IR<br/>tres direcciones"]
+  E --> F["Optimización<br/>plegado y propagación"] --> G["C++ ESP32"]
